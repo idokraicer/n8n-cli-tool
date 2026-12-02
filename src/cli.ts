@@ -10,6 +10,8 @@ import { runGet } from "./commands/get";
 import { runRetry } from "./commands/retry";
 import { runStop } from "./commands/stop";
 import { runPublish } from "./commands/publish";
+import { runDeactivate } from "./commands/deactivate";
+import { runDelete } from "./commands/delete";
 import { runPull } from "./commands/pull";
 import { runEdit, type EditSubcommand } from "./commands/edit";
 import { runValidate } from "./commands/validate";
@@ -284,6 +286,34 @@ program
   .action(async (workflow, _options, command) => {
     const opts = command.optsWithGlobals();
     await execute(opts, () => runPublish(workflow, opts));
+  });
+
+program
+  .command("deactivate")
+  .description("Deactivate (unpublish) an active workflow so its triggers stop firing")
+  .argument("<workflow>", "exact workflow name, id, or URL")
+  .option(
+    "--yes",
+    "deactivate the workflow (required to write; otherwise a preview no-op)",
+  )
+  .action(async (workflow, _options, command) => {
+    const opts = command.optsWithGlobals();
+    await execute(opts, () => runDeactivate(workflow, opts));
+  });
+
+program
+  .command("delete")
+  .description(
+    "Permanently delete a workflow. Two runs: the first returns an are-you-sure confirm command, the second (with --confirm) deletes",
+  )
+  .argument("<workflow>", "exact workflow name, id, or URL")
+  .option(
+    "--confirm <token>",
+    "one-time token from the first run's confirmCommand (expires after 10 minutes)",
+  )
+  .action(async (workflow, _options, command) => {
+    const opts = command.optsWithGlobals();
+    await execute(opts, () => runDelete(workflow, opts));
   });
 
 program

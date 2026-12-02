@@ -61,6 +61,8 @@ Most commands accept either a full n8n URL or a bare id. **Prefer a full URL whe
 | `push <workflow>` | Push local changes back: merge changed nodes (default) or `--whole`. |
 | `create <file>` | Create a NEW workflow on the instance from a local JSON file (created inactive; `--yes`-gated). |
 | `publish <workflow>` | Publish an inactive workflow (preview by default; apply with `--yes`). |
+| `deactivate <workflow>` | Deactivate an active workflow so its triggers stop (preview by default; apply with `--yes`). |
+| `delete <workflow>` | Permanently delete a workflow in two runs: the first returns an are-you-sure `confirmCommand` with a one-time `--confirm <token>` (10 min); running that command deletes. |
 | `run <workflow>` | Test-run with sample data (Webhook, public Chat Trigger, or internal `/rest` for sub-workflows). |
 | `table` | Manage table metadata, rows, and columns through the public API. Writes preview by default. |
 
@@ -209,6 +211,15 @@ n8n-helper create tool.json --yes --force                     # create despite v
 
 - **Preview by default** — without `--yes` it validates, reports what would be
   sent, and writes nothing. `--force` creates despite hard validation errors.
+- **Retiring a workflow:** `deactivate <workflow> --yes` stops its triggers and is
+  reversible with `publish --yes`; prefer it. `delete <workflow>` is permanent and takes
+  two runs: the first returns `confirmationRequired: true`, a `message`, and a
+  `confirmCommand` with a one-time `--confirm <token>` (10 minutes, refused if the
+  workflow changed meanwhile). Show the user the message and get their explicit yes
+  before running `confirmCommand`.
+  A failed DELETE keeps the token valid for a retry. Both commands add a `warning`
+  when the workflow has an Execute Workflow Trigger: deactivating does not stop
+  callers, and deleting breaks them.
 - **Created inactive** (public-API behavior). Use `publish <workflow> --yes` if
   it needs a live trigger; `executeWorkflowTrigger` tools run when called regardless.
 - Sends only the fields the public API's *create* schema accepts —

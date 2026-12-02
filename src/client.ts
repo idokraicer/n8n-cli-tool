@@ -363,6 +363,20 @@ export class N8nClient {
     );
   }
 
+  deactivateWorkflow(id: string): Promise<WorkflowDefinition> {
+    return this.request<WorkflowDefinition>(
+      `/workflows/${encodeURIComponent(id)}/deactivate`,
+      { method: "POST" },
+    );
+  }
+
+  deleteWorkflow(id: string): Promise<WorkflowDefinition> {
+    return this.request<WorkflowDefinition>(
+      `/workflows/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    );
+  }
+
   async runWorkflow(
     id: string,
     payload: unknown,
