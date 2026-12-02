@@ -101,6 +101,8 @@ password is stored in the config file (mode 0600); to avoid that, pass
 | `push <workflow>` | Push local changes back: merge changed nodes (default) or `--whole`. |
 | `create <file>` | Create a NEW workflow from a local JSON file (created inactive; `--yes`-gated). |
 | `publish <workflow>` | Publish an inactive workflow (preview by default; apply with `--yes`). |
+| `deactivate <workflow>` | Deactivate an active workflow so its triggers stop (preview by default; apply with `--yes`). |
+| `delete <workflow>` | Permanently delete a workflow in two runs: the first returns an are-you-sure `confirmCommand` with a one-time `--confirm <token>` (10 min); running that command deletes. |
 | `run <workflow>` | Test-run with sample data (Webhook, public Chat Trigger, or internal `/rest` for sub-workflows). |
 | `table` | Manage n8n data tables: metadata, rows, and columns (API-key auth; previews by default). |
 
@@ -158,6 +160,15 @@ n8n-helper create workflows/tools/my-new-tool.json --yes       # create (inactiv
 # Publish the newly created inactive workflow (preview, then apply)
 n8n-helper publish "New Tool"
 n8n-helper publish "New Tool" --yes
+
+# Deactivate a flow while testing, or to retire it (preview, then apply)
+n8n-helper deactivate "Old Flow"
+n8n-helper deactivate "Old Flow" --yes
+
+# Delete a workflow: the first run only asks "are you sure?" and returns a confirm command
+n8n-helper delete "Old Flow"
+# → {"confirmationRequired": true, "confirmCommand": "n8n-helper delete 123 --instance my.n8n.host --confirm 1a2b3c4d", ...}
+n8n-helper delete 123 --instance my.n8n.host --confirm 1a2b3c4d   # actually deletes
 
 # Test-run end-to-end with sample data
 n8n-helper run "Apply Agreement" --data sample.json --poll
